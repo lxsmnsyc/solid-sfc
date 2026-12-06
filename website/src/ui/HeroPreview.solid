@@ -74,6 +74,7 @@
   }
 
   .source {
+    --hero-code: 11.5px;
     border-radius: var(--radius-md);
     background: var(--code-bg);
   }
@@ -85,12 +86,23 @@
     background: var(--bg-elevated);
   }
 
+  /* Tighter lines than other code blocks, so the hero fits one screen. */
+  .source :global(figure) {
+    --code-size: var(--hero-code);
+    --line: calc(var(--hero-code) * 1.5);
+    --top: 36px;
+  }
+
+  .source :global(.code-block-name) {
+    top: 10px;
+  }
+
   .canvas {
     display: grid;
     place-content: center;
     justify-items: center;
     gap: var(--space-2);
-    min-height: 10rem;
+    min-height: 7rem;
     padding: 20px;
   }
 
@@ -155,8 +167,8 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .source :global(figure) {
-      --code-size: 11.5px;
+    .source {
+      --hero-code: 11px;
     }
   }
 </style>

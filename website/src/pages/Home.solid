@@ -94,7 +94,22 @@
   /* "components" is a long word, so the title stays smaller than Banig's
      display size, which leaves room for the demo. */
   .hero-title {
-    font-size: clamp(2.75rem, 6vw, 6rem);
+    font-size: clamp(2.5rem, 4.6vw, 4.75rem);
+  }
+
+  .hero {
+    gap: 40px;
+    padding: 40px;
+  }
+
+  .hero-tagline {
+    font-size: 18px;
+  }
+
+  @media (max-width: 70rem) {
+    .hero {
+      padding: 28px 20px;
+    }
   }
 
   .hero :global(.install) {
