@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "true",
-  "buildCommand": "mkdir -p dist",
+  "buildCommand": "mkdir -p dist && echo 'Moved to https://solid-sfc.pages.dev' > dist/index.html",
   "outputDirectory": "dist",
   "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != main ] || git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- vercel.json",
   "redirects": [
