@@ -113,9 +113,6 @@
     }, 250);
   });
 
-  $effect(() => {
-    document.title = 'Playground | solid-sfc';
-  });
 
   // The example that the editor holds, until the source is edited.
   const selected = $memo(examples.find((item) => item.source === source)?.name);

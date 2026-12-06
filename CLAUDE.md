@@ -35,7 +35,8 @@ Run one package's tests from its folder: `cd packages/solid-sfc && npx vitest ru
 
 - The site follows the Banig design system (`~/Documents/GitHub/banig`: `README.md`, `tokens.json` and the component guidelines). Tokens are in `website/src/styles/tokens.css`, Banig's class anatomy in `website/src/styles/banig.css`. Component styles use tokens only. A raw hex value in a site stylesheet is a bug.
 - The playground needs cross-origin isolation (WebAssembly threads). Keep the COOP and COEP headers in `website/public/_headers` and in the Vite dev and preview servers.
-- The site deploys to Cloudflare Pages at https://solid-sfc.pages.dev. `website/vercel.json` only redirects the old Vercel URL there. Never add a `404.html` to the build: Pages would serve it instead of the app for deep links.
+- The site deploys to Cloudflare Pages at https://solid-sfc.pages.dev. `website/vercel.json` only redirects the old Vercel URL there.
+- Pages are server-rendered with start mode and prerendered by `website/scripts/prerender.ts`. Code that runs during render must be SSR-safe: no `window`, `document` or `localStorage` outside effects, `$settled` and event handlers, and the first client render must match the server's.
 
 ## Pull requests and releases
 

@@ -1,35 +1,37 @@
 <script>
-  import { lazy } from 'solid-js';
+  import type { Component } from 'solid-js';
   import { version } from '../../packages/solid-sfc/package.json';
+  import { findRoute } from './routes.ts';
   import { href, path } from './router.ts';
   import Docs from './pages/Docs.solid';
   import Home from './pages/Home.solid';
   import NotFound from './pages/NotFound.solid';
   import Icon from './ui/Icon.solid';
   import Logo from './ui/Logo.solid';
-
-  // The playground loads the compiler, so it is a separate chunk.
-  const Playground = lazy(() => import('./pages/Playground.solid'));
+  import './styles/tokens.css';
+  import './styles/banig.css';
+  import './theme.css';
 
   const REPOSITORY = 'https://github.com/lxsmnsyc/solid-sfc';
 
-  function readSection(current: string): 'home' | 'docs' | 'playground' | 'not-found' {
-    if (current === '/') {
-      return 'home';
-    }
-    if (current === '/docs' || current.startsWith('/docs/')) {
-      return 'docs';
-    }
-    if (current === '/playground') {
-      return 'playground';
-    }
-    return 'not-found';
-  }
+  const section = $memo(findRoute(path()).id);
 
-  const section = $memo(readSection(path()));
+  // The playground runs the compiler, which only works in the browser, so
+  // its chunk loads once the page has hydrated. The server and the first
+  // client render both show the loading tile.
+  let Playground = $signal<Component | undefined>(undefined);
 
-  // The theme follows the system until the reader picks one. The inline
-  // script in index.html applies a saved pick before the first paint.
+  $effect(() => {
+    if (section === 'playground' && !Playground) {
+      void import('./pages/Playground.solid').then((module) => {
+        Playground = module.default;
+      });
+    }
+  });
+
+  // The theme follows the system until the reader picks one. The script in
+  // Document.solid applies a saved pick before the first paint. The icon
+  // is chosen by CSS from the theme, so the server needs no theme.
   function readDark(): boolean {
     const chosen = document.documentElement.dataset.theme;
     if (chosen) {
@@ -38,15 +40,9 @@
     return matchMedia('(prefers-color-scheme: dark)').matches;
   }
 
-  let dark = $signal(readDark());
-
-  const themeLabel = $memo(dark ? 'Switch to light theme' : 'Switch to dark theme');
-
   function toggleTheme(): void {
-    // Writes are batched, so the new value is kept in a local.
     const next = readDark() ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
-    dark = next === 'dark';
     try {
       localStorage.setItem('theme', next);
     } catch {
@@ -116,6 +112,29 @@
     text-decoration: none;
   }
 
+  /* The theme button shows the sun in the dark theme and the moon in the light one. */
+  .theme-sun {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .theme-sun {
+    display: block;
+  }
+
+  :global(:root[data-theme='dark']) .theme-moon {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .theme-sun {
+      display: block;
+    }
+
+    :global(:root:not([data-theme='light'])) .theme-moon {
+      display: none;
+    }
+  }
+
   @media (max-width: 40rem) {
     .wordmark-version {
       display: none;
@@ -174,16 +193,13 @@
       </a>
       <button
         type="button"
-        class="icon-button"
+        class="icon-button theme-button"
         onClick=toggleTheme
-        aria-label=themeLabel
-        title=themeLabel
+        aria-label="Switch the theme"
+        title="Switch the theme"
       >
-        #if (dark) {
-          <Icon name="sun" size=22 />
-        } #else {
-          <Icon name="moon" size=22 />
-        }
+        <span class="theme-sun"><Icon name="sun" size=22 /></span>
+        <span class="theme-moon"><Icon name="moon" size=22 /></span>
       </button>
     </nav>
   </div>
@@ -198,8 +214,8 @@
       <Docs />
     }
     #case (section === 'playground') {
-      #loading {
-        <Playground />
+      #if (Playground) {
+        <{Playground} />
       } #else {
         <p class="loading" role="status">
           <Icon name="loader" class="spin" />

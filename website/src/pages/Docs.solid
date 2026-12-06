@@ -33,9 +33,6 @@
     return () => removeEventListener('scroll', update);
   });
 
-  $effect(() => {
-    document.title = page ? `${page.title} | solid-sfc` : 'Page not found | solid-sfc';
-  });
 </script>
 
 <style>

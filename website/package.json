@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build -c vite.preview.config.ts && node scripts/prerender.ts",
     "preview": "vite preview",
     "typecheck": "solid-tsc --noEmit"
   },

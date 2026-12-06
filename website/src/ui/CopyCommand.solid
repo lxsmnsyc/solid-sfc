@@ -1,5 +1,5 @@
 <script module>
-  import { createSignal } from 'solid-js';
+  import { createSignal, createUniqueId } from 'solid-js';
 
   const MANAGERS = ['npm', 'pnpm', 'yarn', 'bun'] as const;
   type Manager = (typeof MANAGERS)[number];
@@ -18,10 +18,11 @@
     return 'npm';
   }
 
-  // Every install line on the site shows the same package manager.
-  const [manager, setManager] = createSignal<Manager>(readManager());
+  // Every install line on the site shows the same package manager. The page
+  // renders with npm, as on the server, and switches to a saved pick once it
+  // runs in the browser.
+  const [manager, setManager] = createSignal<Manager>('npm');
 
-  let instances = 0;
 </script>
 
 <script>
@@ -34,7 +35,8 @@
   }
 
   const props = $props<Props>();
-  const id = `install-${instances++}`;
+  // The same id on the server and in the browser, so hydration matches.
+  const id = `install-${createUniqueId()}`;
 
   function command(name: Manager): string {
     const verb = name === 'npm' ? 'install' : 'add';
@@ -43,6 +45,10 @@
   }
 
   const line = $memo(command(manager()));
+
+  $settled(() => {
+    setManager(() => readManager());
+  });
 
   function choose(name: Manager): void {
     setManager(() => name);

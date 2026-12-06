@@ -2,9 +2,6 @@
   import { href } from '../router.ts';
   import Icon from '../ui/Icon.solid';
 
-  $effect(() => {
-    document.title = 'Page not found | solid-sfc';
-  });
 </script>
 
 <style>

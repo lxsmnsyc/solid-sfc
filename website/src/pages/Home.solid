@@ -77,9 +77,6 @@
     },
   ];
 
-  $effect(() => {
-    document.title = 'solid-sfc: single-file components for SolidJS';
-  });
 </script>
 
 <style>
