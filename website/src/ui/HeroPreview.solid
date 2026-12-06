@@ -1,11 +1,12 @@
 <script module>
   import type { BlockRange } from './CodeBlock.solid';
 
-  // Line ranges of the blocks in `hero/counter.md`.
+  // Line ranges of the blocks in `hero/counter.md`. The markup takes the
+  // empty line after the code too, so it reaches the bottom of the window.
   const BLOCKS: BlockRange[] = [
     { block: 'script', from: 1, to: 5 },
     { block: 'style', from: 6, to: 16 },
-    { block: 'markup', from: 17, to: 23 },
+    { block: 'markup', from: 17, to: 24 },
   ];
 
   interface Token {
@@ -123,7 +124,7 @@
   .source :global(figure) {
     --code-size: var(--hero-code);
     --line: calc(var(--hero-code) * 1.5);
-    --top: 14px;
+    --top: 0px;
   }
 
   /* The window is the well, so the code block inside has no fill of its own. */
@@ -132,10 +133,15 @@
     background: none;
   }
 
-  /* Blocks sit line to line; a transparent edge keeps a 2px seam between them. */
+  /* The blocks fill the window edge to edge, with no frame around them. */
   .source :global(.mark) {
-    border-block: 1px solid transparent;
-    background-clip: padding-box;
+    right: 0;
+    left: 0;
+    border-radius: 0;
+  }
+
+  .source :global(pre.twinkleplop) {
+    padding-bottom: 0;
   }
 
   .preview {
