@@ -4,8 +4,8 @@
   // Line ranges of the blocks in `hero/counter.md`.
   const BLOCKS: BlockRange[] = [
     { block: 'script', from: 1, to: 5 },
-    { block: 'style', from: 7, to: 17 },
-    { block: 'markup', from: 19, to: 25 },
+    { block: 'style', from: 6, to: 16 },
+    { block: 'markup', from: 17, to: 23 },
   ];
 
   interface Token {
@@ -36,6 +36,7 @@
 
 <script>
   import CodeBlock from './CodeBlock.solid';
+  import Logo from './Logo.solid';
   import counter from './hero/counter.md';
   import Counter from './hero/Counter.solid';
 
@@ -65,36 +66,82 @@
 </script>
 
 <style>
-  /* Two wells on the ink hero: the file, and what it renders. */
+  /* A desktop window on the ink hero: a title bar, the file, and what it
+     renders below it. */
   .demo {
-    display: grid;
-    gap: var(--gap);
-    min-width: 0;
-    color: var(--text);
-  }
-
-  .source {
     --hero-code: 11.5px;
+    display: grid;
+    grid-template-rows: auto auto auto;
+    min-width: 0;
+    overflow: hidden;
     border-radius: var(--radius-md);
+    color: var(--text);
     background: var(--code-bg);
   }
 
-  .preview {
+  .titlebar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 38px;
+    padding: 0 14px;
+    background: var(--surface);
+  }
+
+  .lights {
+    display: flex;
+    gap: 8px;
+  }
+
+  .lights > span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .lights > :nth-child(1) {
+    background: var(--danger);
+  }
+
+  .lights > :nth-child(2) {
+    background: var(--warning);
+  }
+
+  .lights > :nth-child(3) {
+    background: var(--syn-string);
+  }
+
+  .title {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font: 400 12px var(--font-mono);
+    color: var(--muted);
   }
 
   /* Tighter lines than other code blocks, so the hero fits one screen. */
   .source :global(figure) {
     --code-size: var(--hero-code);
     --line: calc(var(--hero-code) * 1.5);
-    --top: 36px;
+    --top: 14px;
   }
 
-  .source :global(.code-block-name) {
-    top: 10px;
+  /* The window is the well, so the code block inside has no fill of its own. */
+  .source :global(.code-block) {
+    border-radius: 0;
+    background: none;
+  }
+
+  /* Blocks sit line to line; a transparent edge keeps a 2px seam between them. */
+  .source :global(.mark) {
+    border-block: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    background: var(--surface);
   }
 
   .canvas {
@@ -125,7 +172,7 @@
     margin: 8px;
     padding: 12px 16px;
     border-radius: var(--radius-row);
-    background: var(--surface);
+    background: var(--bg-elevated);
   }
 
   .dom-label {
@@ -167,15 +214,26 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .source {
+    .demo {
       --hero-code: 11px;
     }
   }
 </style>
 
 <div class="demo">
+  <div class="titlebar">
+    <span class="lights" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+    <span class="title">
+      <Logo size=14 />
+      Counter.solid
+    </span>
+  </div>
   <div class="source">
-    <CodeBlock html=counter.html title="Counter.solid" blocks=BLOCKS copy=false />
+    <CodeBlock html=counter.html blocks=BLOCKS copy=false />
   </div>
   <div class="preview">
     <div class="canvas" ref=canvas>

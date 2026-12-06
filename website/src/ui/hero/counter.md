@@ -4,7 +4,6 @@
   const doubled = $memo(count * 2);
   const hot = $memo(count > 4);
 </script>
-
 <style>
   button {
     color: white;
@@ -16,7 +15,6 @@
     background: crimson;
   }
 </style>
-
 <button class={ hot } onClick=(() => count++)>
   Count is {count}
 </button>
