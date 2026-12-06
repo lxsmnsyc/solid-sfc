@@ -1,5 +1,11 @@
 # solid-sfc
 
+## 1.1.1
+
+### Patch Changes
+
+- 8f3106a: The documentation moved to https://solid-sfc.pages.dev, and the package homepage now links to it. Links to https://solid-sfc.vercel.app redirect there.
+
 ## 1.1.0
 
 ### Minor Changes

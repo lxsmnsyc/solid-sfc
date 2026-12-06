@@ -1,5 +1,11 @@
 # @solid-sfc/tsc
 
+## 1.0.3
+
+### Patch Changes
+
+- @solid-sfc/language-core@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

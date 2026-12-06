@@ -1,5 +1,13 @@
 # @solid-sfc/language-server
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies [8f3106a]
+  - solid-sfc@1.1.1
+  - @solid-sfc/language-core@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes
