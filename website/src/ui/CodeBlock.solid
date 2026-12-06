@@ -44,50 +44,19 @@
 
 <style>
   figure {
-    --code-size: 0.8125rem;
-    --line: calc(var(--code-size) * 1.7);
-    --pad: var(--space-4);
+    --code-size: 12.8px;
+    --line: calc(var(--code-size) * 1.75);
+    --top: 20px;
+    --side: 24px;
     position: relative;
     overflow: hidden;
     container-type: inline-size;
     margin: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--bg-raised);
   }
 
-  .head {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-    min-height: 2.75rem;
-    padding: 0 var(--space-2) 0 var(--space-4);
-    border-bottom: 1px solid var(--border);
-    font: 500 0.75rem / 1 var(--font-mono);
-    color: var(--muted);
-    background: var(--panel);
-  }
-
-  .float {
-    position: absolute;
-    top: var(--space-2);
-    right: var(--space-2);
-    z-index: 2;
-    opacity: 0;
-    transition: opacity 200ms var(--ease);
-  }
-
-  figure:hover .float,
-  .float:focus-within {
-    opacity: 1;
-  }
-
-  /* Without hover, as on touch, the button is always shown. */
-  @media (hover: none) {
-    .float {
-      opacity: 1;
-    }
+  /* The name and the copy button sit in the top band. */
+  figure.named {
+    --top: 44px;
   }
 
   .body {
@@ -99,27 +68,54 @@
     position: relative;
     z-index: 1;
     margin: 0;
-    padding: var(--pad) var(--space-5);
-    border: 0;
+    padding: var(--top) var(--side) 20px;
     border-radius: 0;
     font-size: inherit;
     line-height: var(--line);
     background: none;
   }
 
-  .mark {
-    --hue: var(--accent);
+  .code-block-name,
+  .code-copy-slot {
+    z-index: 2;
+  }
+
+  .code-copy-slot {
     position: absolute;
-    top: calc(var(--pad) + (var(--from) - 1) * var(--line));
-    right: 0;
-    left: 0;
+    top: 6px;
+    right: 8px;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity var(--duration-fast);
+  }
+
+  figure.named .code-copy-slot,
+  figure:hover .code-copy-slot,
+  .code-copy-slot:focus-within {
+    opacity: 1;
+  }
+
+  /* Without hover, as on touch, the button is always shown. */
+  @media (hover: none) {
+    .code-copy-slot {
+      opacity: 1;
+    }
+  }
+
+  .code-copy-slot :global(.code-copy) {
+    position: static;
+  }
+
+  /* A block of the file: a full-width wash in its hue, with a label. */
+  .mark {
+    --hue: var(--accent-fill);
+    position: absolute;
+    top: calc(var(--top) + (var(--from) - 1) * var(--line));
+    right: 8px;
+    left: 8px;
     height: calc((var(--to) - var(--from) + 1) * var(--line));
-    border-left: 2px solid var(--hue);
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--hue) 8%, transparent),
-      color-mix(in srgb, var(--hue) 2%, transparent) 60%
-    );
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--hue) 12%, transparent);
   }
 
   .mark[data-block='script'] {
@@ -134,39 +130,34 @@
     --hue: var(--markup);
   }
 
-  .mark .label {
+  .block-label {
     position: absolute;
     top: 0.3rem;
-    right: var(--space-4);
-    font-size: 0.6875rem;
+    right: var(--space-3);
+    font: 400 11px / 1.4 var(--font-mono);
+    color: var(--hue);
   }
 
   .line {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    background: var(--accent-tint);
   }
 
-  /* In a narrow block the labels would cover code; the rail hue stays. */
+  /* In a narrow block the labels would cover code; the wash stays. */
   @container (max-width: 34rem) {
-    .mark .label {
+    .block-label {
       display: none;
     }
   }
 </style>
 
-<figure>
+<figure class={ 'code-block': true, named: !!props.title }>
   #if (props.title) {
-    <figcaption class="head">
-      <span>{props.title}</span>
-      #if (props.copy !== false) {
-        <CopyButton text=text label=`Copy ${props.title}` />
-      }
-    </figcaption>
-  } #else {
-    #if (props.copy !== false) {
-      <div class="float">
-        <CopyButton text=text label="Copy code" />
-      </div>
-    }
+    <figcaption class="code-block-name">{props.title}</figcaption>
+  }
+  #if (props.copy !== false) {
+    <div class="code-copy-slot">
+      <CopyButton text=text label=(props.title ? `Copy ${props.title}` : 'Copy code') />
+    </div>
   }
   <div class="body" ref=body>
     <div aria-hidden="true">
@@ -176,7 +167,7 @@
           data-block=range.block
           style={ '--from': String(range.from), '--to': String(range.to) }
         >
-          <span class="label" data-block=range.block>{range.label ?? LABELS[range.block]}</span>
+          <span class="block-label">{range.label ?? LABELS[range.block]}</span>
         </div>
       }
       #for (line of props.highlight ?? []) {

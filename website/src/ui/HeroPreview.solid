@@ -1,14 +1,13 @@
 <script module>
   import type { BlockRange } from './CodeBlock.solid';
 
-  // Line ranges of the blocks in `hero/counter.md`.
+  // Line ranges of the blocks in `hero/counter.md`. The markup takes the
+  // empty line after the code too, so it reaches the bottom of the window.
   const BLOCKS: BlockRange[] = [
     { block: 'script', from: 1, to: 5 },
-    { block: 'style', from: 7, to: 17 },
-    { block: 'markup', from: 19, to: 25 },
+    { block: 'style', from: 6, to: 16 },
+    { block: 'markup', from: 17, to: 24 },
   ];
-
-  const BUNDLERS = ['Vite', 'Rollup', 'Rolldown', 'webpack', 'Rspack', 'esbuild'];
 
   interface Token {
     text: string;
@@ -37,10 +36,7 @@
 </script>
 
 <script>
-  import { href } from '../router.ts';
   import CodeBlock from './CodeBlock.solid';
-  import CopyCommand from './CopyCommand.solid';
-  import Icon from './Icon.solid';
   import Logo from './Logo.solid';
   import counter from './hero/counter.md';
   import Counter from './hero/Counter.solid';
@@ -71,395 +67,191 @@
 </script>
 
 <style>
-  .hero {
-    position: relative;
-    padding: var(--space-8) var(--gutter) 0;
-    text-align: center;
-  }
-
-  .pill {
-    display: inline-flex;
-    gap: var(--space-2);
-    align-items: center;
-    padding: 0.3125rem 0.75rem 0.3125rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font: 500 0.8125rem / 1.2 var(--font-mono);
-    text-decoration: none;
-    color: var(--muted);
-    background: var(--bg-raised);
-  }
-
-  .pill:hover {
-    border-color: var(--border-strong);
-    color: var(--text);
-  }
-
-  .pill strong {
-    font-weight: 500;
-    color: var(--text);
-  }
-
-  .dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--markup);
-  }
-
-  .pill .arrow {
-    color: var(--muted);
-    transition: transform var(--exit) var(--ease-in);
-  }
-
-  .pill:hover .arrow {
-    transform: translateX(2px);
-    transition: transform var(--enter) var(--ease-out);
-  }
-
-  h1 {
-    margin-top: var(--space-6);
-    font-size: var(--step-6);
-  }
-
-  h1 > span {
-    display: block;
-  }
-
-
-  .lede {
-    max-width: 38rem;
-    margin: var(--space-6) auto 0;
-    font-size: var(--step-1);
-    line-height: 1.55;
-    color: var(--muted);
-  }
-
-  .lede code {
-    padding: 0;
-    border: 0;
-    color: var(--text);
-    background: none;
-  }
-
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    justify-content: center;
-    margin-top: var(--space-6);
-  }
-
-  .install {
-    width: min(100%, 26rem);
-    margin: var(--space-5) auto 0;
-  }
-
-  /* The window tilts back and settles flat as it scrolls into view. */
-  .stage {
-    position: relative;
-    max-width: 72rem;
-    margin: var(--space-8) auto 0;
-    perspective: 2000px;
-  }
-
-  .stage::before {
-    content: '';
-    position: absolute;
-    inset: 10% 5% -12%;
-    z-index: -1;
-    border-radius: 50%;
-    background:
-      radial-gradient(closest-side, var(--glow), transparent),
-      radial-gradient(
-        closest-side at 20% 60%,
-        color-mix(in srgb, var(--style) 14%, transparent),
-        transparent
-      ),
-      radial-gradient(
-        closest-side at 80% 60%,
-        color-mix(in srgb, var(--markup) 14%, transparent),
-        transparent
-      );
-    filter: blur(40px);
-  }
-
-  /* The one floating object on the page, so the one shadow. */
-  .window {
-    overflow: hidden;
-    text-align: left;
-    box-shadow: 0 24px 64px -24px var(--shadow);
-    transform-origin: 50% 0;
-  }
-
-  @supports (animation-timeline: view()) {
-    .window {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 45%;
-    }
-  }
-
-  @keyframes settle {
-    from {
-      transform: rotateX(16deg) scale(0.94);
-    }
-
-    to {
-      transform: none;
-    }
-  }
-
-  .chrome {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    height: 2.75rem;
-    padding: 0 var(--space-4);
-    border-bottom: 1px solid var(--border);
-    background: var(--panel);
-  }
-
-  .file {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    font: 500 0.8125rem / 1 var(--font-mono);
-    color: var(--text);
-  }
-
-  .panes {
-    position: relative;
+  /* A desktop window on the ink hero: a title bar, the file, and what it
+     renders below it. */
+  .demo {
+    --hero-code: 11.5px;
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    color: var(--text);
+    background: var(--code-bg);
   }
 
+  .titlebar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 38px;
+    padding: 0 14px;
+    background: var(--surface);
+  }
+
+  .lights {
+    display: flex;
+    gap: 8px;
+  }
+
+  .lights > span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .lights > :nth-child(1) {
+    background: var(--danger);
+  }
+
+  .lights > :nth-child(2) {
+    background: var(--warning);
+  }
+
+  .lights > :nth-child(3) {
+    background: var(--syn-string);
+  }
+
+  .title {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font: 400 12px var(--font-mono);
+    color: var(--muted);
+  }
+
+  /* Tighter lines than other code blocks, so the hero fits one screen. */
   .source :global(figure) {
-    --pad: var(--space-5);
-    height: 100%;
-    border: 0;
+    --code-size: var(--hero-code);
+    --line: calc(var(--hero-code) * 1.5);
+    --top: 0px;
+  }
+
+  /* The window is the well, so the code block inside has no fill of its own. */
+  .source :global(.code-block) {
     border-radius: 0;
     background: none;
   }
 
-  /* The arrow on the seam between source and preview. */
-  .seam {
-    position: absolute;
-    top: 50%;
-    left: calc(100% * 1.2 / 2.2);
-    z-index: 3;
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 50%;
-    color: var(--accent-strong);
-    background: var(--bg-raised);
-    transform: translate(-50%, -50%);
+  /* The blocks fill the window edge to edge, with no frame around them. */
+  .source :global(.mark) {
+    right: 0;
+    left: 0;
+    border-radius: 0;
+  }
+
+  .source :global(pre.twinkleplop) {
+    padding-bottom: 0;
   }
 
   .preview {
     display: grid;
-    grid-template-rows: auto 1fr auto;
-    border-left: 1px solid var(--border);
-    background:
-      radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%),
-      radial-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 16px 16px;
-  }
-
-  .pane-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-4) var(--space-5) 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    background: var(--surface);
   }
 
   .canvas {
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: var(--space-3);
-    min-height: 14rem;
-    padding: var(--space-6) var(--space-5);
+    gap: var(--space-2);
+    min-height: 7rem;
+    padding: 20px;
   }
 
   .canvas :global(button) {
-    padding: 0.875rem 1.5rem;
+    padding: 0.75rem 1.25rem;
     border: 0;
-    border-radius: 999px;
-    font: 600 1rem / 1 var(--font-body);
-    letter-spacing: -0.01em;
+    border-radius: var(--radius-full);
+    font: 600 15px / 1 var(--font-sans);
     cursor: pointer;
-    transition: scale var(--enter) var(--ease-out);
   }
 
   .canvas :global(p) {
-    margin: var(--space-2) 0 0;
-    font-size: var(--step--1);
+    margin: 0;
+    font-size: 14px;
     color: var(--muted);
   }
 
   .dom {
-    margin: 0;
-    padding: var(--space-4) var(--space-5);
-    border-top: 1px solid var(--border);
-    background: var(--panel);
+    min-width: 0;
+    margin: 8px;
+    padding: 12px 16px;
+    border-radius: var(--radius-row);
+    background: var(--bg-elevated);
+  }
+
+  .dom-label {
+    font: 400 12px var(--font-mono);
+    color: var(--muted);
   }
 
   .dom code {
     display: block;
-    padding: 0;
-    border: 0;
-    background: none;
     margin-top: var(--space-2);
-    font-size: 0.75rem;
+    padding: 0;
+    font-size: 11px;
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    color: var(--text);
+    background: none;
   }
 
   .tag {
-    color: var(--muted);
+    color: var(--syn-punct);
   }
 
   .name {
-    color: var(--style);
+    color: var(--syn-attr);
   }
 
   .scope {
-    color: var(--style);
+    color: var(--syn-attr);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--style) 50%, transparent);
     text-underline-offset: 0.25em;
   }
 
   .value {
-    color: var(--markup);
+    color: var(--syn-string);
   }
 
-  .bundlers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    align-items: center;
-    justify-content: center;
-    margin: var(--space-7) 0 0;
-    padding: 0;
-    list-style: none;
-    font: 500 0.875rem / 1 var(--font-mono);
-    color: var(--muted);
-  }
-
-  .bundlers li {
-    color: var(--text);
-  }
-
-  .bundlers li:first-child {
-    color: var(--muted);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .window {
-      animation: none;
-    }
-  }
-
-  @media (max-width: 60rem) {
-    .panes {
+  @media (max-width: 40rem) {
+    .preview {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .preview {
-      border-top: 1px solid var(--border);
-      border-left: 0;
-    }
-
-    .seam {
-      display: none;
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .source :global(figure) {
-      --code-size: 0.75rem;
-    }
-
-    .cta .button {
-      flex: 1;
+    .demo {
+      --hero-code: 11px;
     }
   }
 </style>
 
-<section class="hero" aria-labelledby="hero-title">
-  <a class="pill" href=href('/docs/migration')>
-    <span class="dot" aria-hidden="true" />
-    <span><strong>1.0</strong> · rebuilt for SolidJS 2.0</span>
-    <span class="arrow"><Icon name="chevron-right" /></span>
-  </a>
-
-  <h1 id="hero-title">
-    <span>One file.</span>
-    <span>Three blocks.</span>
-  </h1>
-
-  <p class="lede">
-    Write the script, the scoped styles and the markup of a Solid 2.0 component in one
-    <code>.solid</code> file. The compiler turns it into a plain Solid component.
-  </p>
-
-  <div class="cta">
-    <a class="button primary" href=href('/docs/getting-started')>
-      Get started
-      <span class="arrow"><Icon name="arrow-right" /></span>
-    </a>
-    <a class="button" href=href('/playground')>
-      <Icon name="play" />
-      Open the playground
-    </a>
+<div class="demo">
+  <div class="titlebar">
+    <span class="lights" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+    <span class="title">
+      <Logo size=14 />
+      Counter.solid
+    </span>
   </div>
-
-  <div class="install">
-    <CopyCommand packages="solid-sfc" />
+  <div class="source">
+    <CodeBlock html=counter.html blocks=BLOCKS copy=false />
   </div>
-
-  <div class="stage">
-    <div class="window raised">
-      <div class="chrome">
-        <span class="file"><Logo size=14 />Counter.solid</span>
-      </div>
-      <div class="panes">
-        <div class="source">
-          <CodeBlock html=counter.html blocks=BLOCKS copy=false />
-        </div>
-        <span class="seam" aria-hidden="true">
-          <Icon name="arrow-right" />
-        </span>
-        <div class="preview">
-          <div class="pane-head">
-            <span class="label">Preview</span>
-          </div>
-          <div class="canvas" ref=canvas>
-            <Counter />
-          </div>
-          <div class="dom">
-            <span class="label">DOM</span>
-            <code aria-hidden="true">
-              #for (token of dom) {
-                <span class=token.kind>{token.text}</span>
-              }
-            </code>
-          </div>
-        </div>
-      </div>
+  <div class="preview">
+    <div class="canvas" ref=canvas>
+      <Counter />
+    </div>
+    <div class="dom">
+      <span class="dom-label">DOM</span>
+      <code aria-hidden="true">
+        #for (token of dom) {
+          <span class=token.kind>{token.text}</span>
+        }
+      </code>
     </div>
   </div>
-
-  <ul class="bundlers" aria-label="Bundler plugins">
-    <li aria-hidden="true">Plugins for</li>
-    #for (name of BUNDLERS) {
-      <li>{name}</li>
-    }
-  </ul>
-</section>
+</div>

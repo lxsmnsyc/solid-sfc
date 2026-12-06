@@ -1,63 +1,14 @@
 /*
- * Self-hosted fonts (latin subsets, OFL licenses next to the files) and the
- * colors of highlighted code. The code colors come from the tokens in the
- * global style of App.solid, so they follow light and dark with the page.
+ * Site rules on top of Banig (styles/tokens.css and styles/banig.css): the
+ * hues of the three blocks of a `.solid` file, and the colors of highlighted
+ * code. Every color comes from a Banig token.
  */
 
-@font-face {
-  font-family: 'Geist';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/geist-latin-400-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Geist';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/geist-latin-500-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Geist';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/geist-latin-600-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Geist';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/geist-latin-700-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Geist';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url('/fonts/geist-latin-800-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Geist Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/geist-mono-latin-400-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Geist Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/geist-mono-latin-500-normal.woff2') format('woff2');
+:root {
+  /* The block hues, used by the logo and the block marks in code. */
+  --script: var(--syn-function);
+  --style: var(--syn-attr);
+  --markup: var(--syn-string);
 }
 
 /* Plain text and names. */
@@ -83,12 +34,12 @@
     .link_text_open,
     .link_text_close
   ) {
-  color: var(--script);
+  color: var(--syn-keyword);
 }
 
 /* Calls, builtins and decorators, such as `$signal`. */
 .twinkleplop :is(.function, .builtin, .decorator) {
-  color: var(--important);
+  color: var(--syn-function);
 }
 
 /* Values: numbers, constants, CSS selectors and attribute names. */
@@ -115,15 +66,15 @@
     .list_marker,
     .array_table_header
   ) {
-  color: var(--style);
+  color: var(--syn-attr);
 }
 
 /* Types and class names. */
 .twinkleplop :is(.type, .class_name, .namespace) {
-  color: var(--warning);
+  color: var(--syn-type);
 }
 
-/* Strings and tag names. */
+/* Strings. */
 .twinkleplop
   :is(
     .string,
@@ -131,7 +82,6 @@
     .regex,
     .string_escape,
     .escape,
-    .tag_name,
     .svelte_directive,
     .code,
     .code_open,
@@ -149,7 +99,7 @@
     .autolink_open,
     .autolink_close
   ) {
-  color: var(--markup);
+  color: var(--syn-string);
 }
 
 /* Comments, punctuation and markers recede. */
@@ -169,11 +119,20 @@
     .block_scalar_header,
     .doc_marker
   ) {
-  color: var(--muted);
+  color: var(--syn-punct);
+}
+
+.twinkleplop .tag_name {
+  color: var(--syn-tag);
+}
+
+.twinkleplop .comment {
+  color: var(--syn-comment);
+  font-style: italic;
 }
 
 .twinkleplop :is(.deleted, .deleted_marker) {
-  color: var(--caution);
+  color: var(--danger);
 }
 
 .twinkleplop :is(.heading, .bold) {

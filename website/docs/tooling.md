@@ -1,5 +1,7 @@
 # Tooling
 
+Plugins for bundlers, type checking, editor support and the compiler API of `solid-sfc`.
+
 ## Vite plugin
 
 ```ts
@@ -278,6 +280,7 @@ Compiled components import helpers from `solid-sfc/runtime`:
 
 - `useStyle(id, sheet)` adds the stylesheet of a component to the head while the component is rendered.
 - `mergeStyle(style, variables)` merges a `style` attribute with the CSS variables of the component.
+- `spreadStyle(source, variables)` merges the CSS variables of the component into the `style` of a spread, such as `{...props}`.
 - `key(source, render)` implements `#key`. It renders again when `source()` changes.
 - `listen(target, type, listener)` implements `<solid:window>` and `<solid:document>`.
 

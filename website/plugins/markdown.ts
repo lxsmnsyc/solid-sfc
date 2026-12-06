@@ -24,6 +24,8 @@ export interface Heading {
 
 export interface Page {
   title: string;
+  /** The first paragraph as plain text, for the meta description. */
+  description: string;
   html: string;
   headings: Heading[];
 }
@@ -153,9 +155,36 @@ function createRenderer(base: string): MarkdownIt {
     const id = slug(text);
     token.attrSet('id', id);
     env.headings.push({ level: Number(token.tag.slice(1)), text: text.replaceAll('`', ''), id });
-    return self.renderToken(tokens, index, options);
+    const open = self.renderToken(tokens, index, options);
+    // Sections get a link to themselves, shown on hover and focus.
+    if (token.tag === 'h2' || token.tag === 'h3') {
+      return `${open}<a class="heading-anchor" href="#${id}" aria-label="Link to this section">#</a>`;
+    }
+    return open;
   };
+  // Wide tables scroll on their own instead of the page.
+  parser.renderer.rules.table_open = () => '<div class="table-scroll"><table class="table">\n';
+  parser.renderer.rules.table_close = () => '</table></div>\n';
   return parser;
+}
+
+/** The first paragraph of a page as plain text, cut to about 160 characters. */
+function readDescription(source: string): string {
+  for (const block of source.split(/\n\s*\n/)) {
+    const text = block.trim();
+    if (!text || /^(#|```|>|\||-|\*|\d+\.|<)/.test(text)) {
+      continue;
+    }
+    const plain = text
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[`*_]/g, '')
+      .replace(/\s+/g, ' ');
+    if (plain.length <= 160) {
+      return plain;
+    }
+    return `${plain.slice(0, plain.lastIndexOf(' ', 157))}…`;
+  }
+  return '';
 }
 
 /** Compiles `.md` imports into pages. */
@@ -174,6 +203,7 @@ export default function markdown(): Plugin {
       const html = createRenderer(base).render(code, env);
       const page: Page = {
         title: env.headings.find((heading) => heading.level === 1)?.text ?? '',
+        description: readDescription(code),
         html,
         headings: env.headings,
       };

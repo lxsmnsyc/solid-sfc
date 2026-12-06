@@ -1,0 +1,49 @@
+<script>
+  import type { Element } from 'solid-js';
+  import { path } from './router.ts';
+  import { findRoute } from './routes.ts';
+  import ThemeScript from './ui/ThemeScript.tsx';
+
+  const props = $props<{ children: Element }>();
+
+  const route = $memo(findRoute(path()));
+  // Link previews need absolute URLs. See `SITE_URL` in vite.config.ts.
+  const url = $memo(new URL(route.path, import.meta.env.SITE_URL).href);
+  const image = new URL('/og.png?v=3', import.meta.env.SITE_URL).href;
+</script>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <link
+      rel="preload"
+      href="/fonts/bricolage-grotesque.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin=""
+    />
+    <title>{route.title}</title>
+    <meta name="description" content=route.description />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href=url />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="solid-sfc" />
+    <meta property="og:title" content=route.title />
+    <meta property="og:description" content=route.description />
+    <meta property="og:url" content=url />
+    <meta property="og:image" content=image />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="solid-sfc: Solid components in one file. A Counter.solid file with its script, style and markup blocks."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <solid:hydration-script />
+  </head>
+  <body>
+    <div id="app">{props.children}</div>
+  </body>
+</html>
