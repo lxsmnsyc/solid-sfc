@@ -7,7 +7,7 @@
     "solid-js",
     "vite-plugin"
   ],
-  "homepage": "https://github.com/lxsmnsyc/solid-sfc/tree/main/packages/solid-sfc",
+  "homepage": "https://solid-sfc.pages.dev",
   "bugs": {
     "url": "https://github.com/lxsmnsyc/solid-sfc/issues"
   },
