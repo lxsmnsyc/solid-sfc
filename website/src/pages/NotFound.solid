@@ -1,0 +1,29 @@
+<script>
+  import { href } from '../router.ts';
+  import Icon from '../ui/Icon.solid';
+
+  $effect(() => {
+    document.title = 'Page not found | solid-sfc';
+  });
+</script>
+
+<style>
+  .page {
+    padding: 8px 20px;
+  }
+</style>
+
+<div class="page">
+  <main class="not-found">
+    <span class="not-found-code">404</span>
+    <h1>Page not found</h1>
+    <p>There is no page at this address.</p>
+    <div class="hero-actions">
+      <a class="button" data-variant="primary" href=href('/docs')>
+        Read the docs
+        <Icon name="arrow-right" class="icon-arrow" />
+      </a>
+      <a class="button" data-variant="quiet" href=href('/')>Go home</a>
+    </div>
+  </main>
+</div>

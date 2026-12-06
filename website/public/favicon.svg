@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
   <style>
-    .script { fill: #2f5fd0; }
-    .style { fill: #bd3f0b; }
-    .markup { fill: #0f766e; }
+    .script { fill: #1f4fb0; }
+    .style { fill: #8a4700; }
+    .markup { fill: #2c6a00; }
     @media (prefers-color-scheme: dark) {
-      .script { fill: #7ea6ff; }
-      .style { fill: #ff8f6b; }
-      .markup { fill: #4fe0b8; }
+      .script { fill: #8fb8ff; }
+      .style { fill: #ffc078; }
+      .markup { fill: #b8f06a; }
     }
   </style>
   <rect class="script" x="1" y="2.5" width="12" height="4" rx="1.5"/>

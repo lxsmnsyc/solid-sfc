@@ -206,19 +206,23 @@
 </script>
 
 <style>
+  /* One app tile under the header: a bar, then the editor and output wells. */
   main {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    height: calc(100vh - var(--header-height));
+    height: calc(100vh - var(--header-height) - 12px);
+    margin: 0 12px 12px;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
   }
 
   .toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-2);
     align-items: center;
-    padding: var(--space-2) var(--space-5);
-    border-bottom: 1px solid var(--border);
+    padding: 8px;
   }
 
   /* Terracotta renders the picker and the tabs, so they are not scoped. */
@@ -232,85 +236,102 @@
     align-items: center;
     justify-content: space-between;
     min-width: 12rem;
-    height: 2rem;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
-    font: inherit;
-    font-size: var(--step--1);
-    color: inherit;
-    background: var(--panel);
+    min-height: 40px;
+    padding: 0 12px 0 18px;
+    border: 0;
+    border-radius: var(--radius-full);
+    font: 500 15px var(--font-sans);
+    color: var(--text);
+    background: var(--surface);
     cursor: pointer;
+    transition:
+      background-color var(--duration-fast),
+      transform var(--duration-fast) var(--ease);
   }
 
   .toolbar :global(.picker-button:hover) {
-    border-color: var(--border-strong);
+    background: var(--surface-strong);
+  }
+
+  .toolbar :global(.picker-button:active) {
+    transform: scale(0.96);
+  }
+
+  .toolbar :global(.picker-button svg) {
+    transition: transform var(--duration-fast) var(--ease);
+  }
+
+  .toolbar :global(.picker-button[aria-expanded='true'] svg) {
+    transform: rotate(180deg);
   }
 
   @media (pointer: coarse) {
     .toolbar :global(.picker-button) {
-      height: 2.75rem;
+      min-height: 44px;
     }
   }
 
+  /* The option popup is the ink floating layer. */
   .toolbar :global(.picker-options) {
     position: absolute;
-    top: calc(100% + 0.25rem);
+    top: calc(100% + 4px);
     left: 0;
-    z-index: 20;
+    z-index: var(--z-overlay);
     min-width: 100%;
     max-height: 20rem;
     overflow-y: auto;
     margin: 0;
-    padding: var(--space-1);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    padding: 6px;
+    border-radius: var(--radius-md);
     list-style: none;
-    background: var(--bg-raised);
-    box-shadow: 0 8px 24px var(--shadow);
+    color: var(--on-ink);
+    background: var(--ink);
   }
 
-  /* 8px menu, 4px padding, so 4px options. */
   .toolbar :global(.picker-option) {
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-xs);
+    padding: 8px 14px;
+    border-radius: var(--radius-row);
     white-space: nowrap;
     cursor: pointer;
   }
 
   .toolbar :global(.picker-option[tc-active]) {
-    background: var(--border);
+    color: var(--on-accent);
+    background: var(--accent-fill);
   }
 
   .toolbar :global(.picker-option[tc-selected]) {
-    font-weight: 600;
-    color: var(--accent);
+    font-weight: 700;
   }
 
   .hint {
     margin-left: auto;
-    font-size: 0.875rem;
+    padding-right: 12px;
+    font: 400 12px var(--font-mono);
     color: var(--muted);
   }
 
   .panes {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--gap);
     min-height: 0;
+    padding: 0 8px 8px;
   }
 
   .editor {
     position: relative;
     min-height: 0;
-    border-right: 1px solid var(--border);
-    background: var(--bg);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface);
   }
 
   /* The textarea is transparent over the highlighted copy, so the pane
      shows the focus ring for it. */
   .editor:has(textarea:focus-visible) {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: -2px;
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
   }
 
   .keys {
@@ -321,30 +342,30 @@
     display: flex;
     gap: var(--space-1);
     align-items: center;
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-xs);
-    font-size: 0.75rem;
-    color: var(--muted);
-    background: var(--bg-raised);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    color: var(--on-ink);
+    background: var(--ink);
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--exit) var(--ease-in);
+    transition: opacity var(--duration-fast) var(--ease-in);
   }
 
   .editor:has(textarea:focus-visible) .keys {
     opacity: 1;
-    transition: opacity var(--enter) var(--ease-out);
+    transition: opacity var(--duration) var(--ease-out);
   }
 
   /* The textarea and the highlighted copy under it share their layout. */
   textarea,
   .backdrop :global(pre) {
     margin: 0;
-    padding: var(--space-4) var(--space-5);
+    padding: 18px;
     border: none;
     font-family: var(--font-mono);
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: 12.8px;
+    line-height: 1.75;
     white-space: pre;
     tab-size: 2;
   }
@@ -383,45 +404,55 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
-    background: var(--bg-raised);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface);
   }
 
   .panes :global(.tabs) {
     display: flex;
     gap: var(--space-1);
-    padding: var(--space-2) var(--space-4) 0;
-    border-bottom: 1px solid var(--border);
+    width: fit-content;
+    margin: 6px;
+    padding: 4px;
+    border-radius: var(--radius-full);
+    background: var(--bg-elevated);
   }
 
   .panes :global(.tab) {
     display: inline-flex;
-    gap: var(--space-1);
+    gap: 6px;
     align-items: center;
-    padding: var(--space-2) var(--space-3);
-    border: none;
-    border-bottom: 2px solid transparent;
-    font: inherit;
-    color: var(--muted);
+    min-height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-full);
+    font: 500 14px var(--font-sans);
+    color: var(--text);
     background: none;
     cursor: pointer;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      transform var(--duration-fast) var(--ease);
   }
 
   .panes :global(.tab:hover) {
-    color: var(--text);
+    background: var(--surface-strong);
+  }
+
+  .panes :global(.tab:active) {
+    transform: scale(0.96);
   }
 
   .panes :global(.tab[tc-selected]) {
-    border-bottom-color: var(--accent);
-    color: var(--text);
-  }
-
-  .panes :global(.tab:focus-visible) {
-    outline-offset: -2px;
+    color: var(--on-ink);
+    background: var(--ink);
   }
 
   @media (pointer: coarse) {
     .panes :global(.tab) {
-      min-height: 2.75rem;
+      min-height: 44px;
     }
   }
 
@@ -433,8 +464,9 @@
   pre {
     overflow: auto;
     margin: 0;
-    padding: var(--space-4) var(--space-5);
-    line-height: 1.5;
+    padding: 4px 18px 18px;
+    font-size: 12.8px;
+    line-height: 1.75;
   }
 
   .code {
@@ -445,8 +477,7 @@
   .code :global(pre.twinkleplop) {
     min-height: 100%;
     margin: 0;
-    padding: var(--space-4) var(--space-5);
-    border: none;
+    padding: 4px 18px 18px;
     border-radius: 0;
     overflow: visible;
     background: none;
@@ -466,6 +497,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    margin: 0 6px 6px;
   }
 
   /* The status and errors cover the top of the frame, so it never moves. */
@@ -475,31 +507,42 @@
     z-index: 1;
     max-height: 100%;
     overflow: auto;
-    background: var(--bg-raised);
-    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-row);
+    background: var(--bg-elevated);
   }
 
+  /* The frame shows the component as a page would, on its own white. */
   iframe {
     flex: 1;
     width: 100%;
     border: none;
-    background: white;
+    border-radius: var(--radius-row);
+    background: var(--code-bg);
   }
 
   .status {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
     margin: 0;
-    padding: var(--space-2) var(--space-5);
+    padding: 12px 18px;
+    font: 400 12px var(--font-mono);
     color: var(--muted);
   }
 
   .error {
-    color: var(--caution);
+    margin: 6px;
+    padding: 12px 18px;
+    border-radius: var(--radius-row);
+    color: var(--danger);
+    background: var(--danger-tint);
     white-space: pre-wrap;
   }
 
   .warnings {
     margin: 0;
-    padding: var(--space-4) var(--space-5) var(--space-4) var(--space-7);
+    padding: 8px 18px 18px 36px;
+    font-size: 14px;
   }
 
   .warnings code {
@@ -507,35 +550,34 @@
   }
 
   .count {
-    padding: 0 var(--space-2);
-    border-radius: 999px;
-    font-size: 0.75rem;
+    padding: 0 7px;
+    border-radius: var(--radius-full);
+    font: 400 11px / 18px var(--font-mono);
     font-variant-numeric: tabular-nums;
-    color: var(--accent-text);
-    background: var(--accent);
+    color: var(--on-accent);
+    background: var(--accent-fill);
   }
 
-  /* The toast slides up from the bottom and back down; it can turn mid-way. */
+  /* Banig toast: an ink tile that rises in and drops out; it can turn mid-way. */
   .toast {
     position: fixed;
-    bottom: var(--space-5);
+    bottom: 24px;
     left: 50%;
-    z-index: 30;
+    z-index: var(--z-toast);
     display: flex;
     gap: var(--space-3);
     align-items: center;
-    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    font-size: var(--step--1);
-    background: var(--bg-raised);
-    box-shadow: 0 12px 32px -8px var(--shadow);
+    padding: 6px 6px 6px 20px;
+    border-radius: var(--radius-full);
+    font-size: 14px;
+    color: var(--on-ink);
+    background: var(--ink);
     opacity: 0;
-    transform: translate(-50%, 0.75rem);
+    transform: translate(-50%, 8px);
     pointer-events: none;
     transition:
-      opacity var(--exit) var(--ease-in),
-      transform var(--exit) var(--ease-in);
+      opacity var(--duration-fast) var(--ease-in),
+      transform var(--duration-fast) var(--ease-in);
   }
 
   .toast.open {
@@ -543,16 +585,14 @@
     transform: translate(-50%, 0);
     pointer-events: auto;
     transition:
-      opacity var(--enter) var(--ease-out),
-      transform var(--enter) var(--ease-out);
+      opacity var(--duration) var(--ease-out),
+      transform var(--duration) var(--ease-out);
   }
 
-  /* 8px toast, 4px padding, so 4px corners on the button. */
   .toast .button {
-    min-height: 2rem;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-xs);
-    font-size: var(--step--1);
+    color: var(--ink);
+    background: var(--on-ink);
+    box-shadow: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -572,8 +612,10 @@
 
     .editor {
       height: 24rem;
-      border-right: none;
-      border-bottom: 1px solid var(--border);
+    }
+
+    .panes > :global(.output) {
+      height: 28rem;
     }
 
     .hint {
@@ -644,7 +686,9 @@
         #if (previewError) {
           <div class="overlay"><pre class="error">{previewError}</pre></div>
         } #else if (!builder) {
-          <div class="overlay"><p class="status">Loading Solid's compiler…</p></div>
+          <div class="overlay">
+            <p class="status" role="status"><Icon name="loader" class="spin" />Loading Solid's compiler</p>
+          </div>
         }
         <!-- A new frame tells the playground when it is ready. -->
         <iframe
@@ -684,7 +728,7 @@
 
   <div class={ toast: true, open: canUndo } role="status" inert=!canUndo>
     <span>Loaded {undo?.name ?? ''}. Your edits were replaced.</span>
-    <button type="button" class="button" onClick=restore>
+    <button type="button" class="button" data-size="sm" onClick=restore>
       <Icon name="undo" />
       Undo
     </button>

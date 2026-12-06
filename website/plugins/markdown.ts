@@ -153,8 +153,16 @@ function createRenderer(base: string): MarkdownIt {
     const id = slug(text);
     token.attrSet('id', id);
     env.headings.push({ level: Number(token.tag.slice(1)), text: text.replaceAll('`', ''), id });
-    return self.renderToken(tokens, index, options);
+    const open = self.renderToken(tokens, index, options);
+    // Sections get a link to themselves, shown on hover and focus.
+    if (token.tag === 'h2' || token.tag === 'h3') {
+      return `${open}<a class="heading-anchor" href="#${id}" aria-label="Link to this section">#</a>`;
+    }
+    return open;
   };
+  // Wide tables scroll on their own instead of the page.
+  parser.renderer.rules.table_open = () => '<div class="table-scroll"><table class="table">\n';
+  parser.renderer.rules.table_close = () => '</table></div>\n';
   return parser;
 }
 

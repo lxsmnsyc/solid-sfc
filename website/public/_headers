@@ -1,0 +1,9 @@
+# Cloudflare Pages headers. The playground runs the compiler on WebAssembly
+# with threads, which needs cross-origin isolation.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+# Vite hashes the file names in /assets, so they never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

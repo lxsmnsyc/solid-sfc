@@ -1,31 +1,79 @@
 <script>
-  import Hero from '../home/Hero.solid';
-  import Unfold from '../home/Unfold.solid';
+  import counterOutput from '../home/counter-output.md';
+  import counterSource from '../home/counter-source.md';
+  import styleOutput from '../home/style-output.md';
+  import styleSource from '../home/style-source.md';
+  import { href } from '../router.ts';
+  import CodeBlock from '../ui/CodeBlock.solid';
+  import CopyCommand from '../ui/CopyCommand.solid';
+  import HeroPreview from '../ui/HeroPreview.solid';
+  import Icon from '../ui/Icon.solid';
 
-  const FEATURES = [
+  const BUNDLERS = ['Vite', 'Rollup', 'Rolldown', 'webpack', 'Rspack', 'esbuild'];
+
+  const TOOLS = [
     {
-      title: 'One file per component',
-      text: 'A script, scoped styles and markup, in that order. The script runs once per instance, like the body of a Solid component.',
+      title: 'VS Code extension',
+      text: 'Completion, errors, hover types and an outline inside .solid files.',
+      to: '/docs/tooling',
     },
     {
-      title: 'Compile-time reactivity',
-      text: '$signal, $memo and $effect read like plain variables. The compiler turns them into Solid 2.0 calls.',
+      title: 'solid-tsc',
+      text: 'Type-checks .solid and .ts files together, for CI.',
+      to: '/docs/tooling',
     },
     {
-      title: 'Control flow blocks',
-      text: '#if, #for, #loading, #try and more compile to Solid components, with typed headers and fallbacks.',
+      title: 'Imports from .ts',
+      text: 'The TypeScript plugin gives .ts files the props types of .solid files.',
+      to: '/docs/tooling',
+    },
+  ];
+
+  interface Row {
+    label: string;
+    sfc: string;
+    tsx: string;
+    /** The column that wins the row. */
+    best: 'sfc' | 'tsx';
+  }
+
+  const COMPARISON: Row[] = [
+    { label: 'Read a signal', sfc: 'count', tsx: 'count()', best: 'sfc' },
+    { label: 'Scoped styles', sfc: 'Built in', tsx: 'CSS Modules or a library', best: 'sfc' },
+    { label: 'Style from a signal', sfc: '${value} in CSS', tsx: 'A style prop by hand', best: 'sfc' },
+    { label: 'Conditions and lists', sfc: '#if, #for', tsx: '<Show>, <For>', best: 'sfc' },
+    {
+      label: 'Editor support',
+      sfc: 'VS Code, or the language server',
+      tsx: 'Every TypeScript editor',
+      best: 'tsx',
+    },
+  ];
+
+  interface Question {
+    question: string;
+    answer: string;
+    link?: { to: string; label: string };
+  }
+
+  const QUESTIONS: Question[] = [
+    {
+      question: 'Is it ready to use?',
+      answer: 'Version 1 is out for SolidJS 2.0, under the MIT license.',
     },
     {
-      title: 'Scoped, reactive styles',
-      text: 'Styles only match the elements of their file, and ${…} turns script values into CSS variables. SCSS and Less work too.',
+      question: 'Can I keep my .tsx components?',
+      answer:
+        'Yes. A .solid file compiles to a plain Solid component, so both import each other.',
     },
     {
-      title: 'Typed everywhere',
-      text: 'Volar tooling type-checks the markup, and the VS Code extension adds completion, folding and an outline.',
+      question: 'Does it render on the server?',
+      answer: 'Yes. The Vite plugin supports SSR, hydration and server functions.',
     },
     {
-      title: 'Any bundler',
-      text: 'Plugins for Vite, Rollup, Rolldown, webpack, Rspack and esbuild. Vite adds HMR, SSR and server functions.',
+      question: 'I use solid-sfc 0.x. How do I move?',
+      answer: '1.0 replaces the Babel plugin and solid-styled. The migration guide lists each change.',
+      link: { to: '/docs/migration', label: 'Migration guide' },
     },
   ];
 
@@ -35,52 +83,258 @@
 </script>
 
 <style>
-  main {
-    max-width: 68rem;
-    margin: 0 auto;
-    padding: 4rem 1.5rem;
-  }
-
-  .features {
+  .landing {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-    gap: 1.5rem;
+    gap: var(--gap);
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 8px 20px 0;
   }
 
-  .feature {
-    padding: 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background: var(--surface);
+  /* "components" is a long word, so the title stays smaller than Banig's
+     display size, which leaves room for the demo. */
+  .hero-title {
+    font-size: clamp(2.75rem, 6vw, 6rem);
   }
 
-  h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.05rem;
+  .hero :global(.install) {
+    margin-top: var(--space-2);
   }
 
-  .feature p {
-    margin: 0;
+  .hero :global(.install .prompt) {
+    color: var(--on-ink-muted);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--gap);
+  }
+
+  .pair > .tile {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .pane-label {
+    font: 400 12px var(--font-mono);
     color: var(--muted);
   }
 
-  @media (max-width: 56rem) {
-    main {
-      padding: 2.5rem 1rem;
+  .chips {
+    margin: 0;
+    padding: 0 8px;
+    list-style: none;
+  }
+
+  .compare-table :global(td) {
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .faq {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  details {
+    border-radius: var(--radius-row);
+    background: var(--surface);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: 0 20px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary :global(svg) {
+    transition: transform var(--duration-fast) var(--ease);
+  }
+
+  details[open] summary :global(svg) {
+    transform: rotate(90deg);
+  }
+
+  details p {
+    margin: 0;
+    padding: 0 20px 16px;
+    color: var(--muted);
+  }
+
+  .closing {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    margin-top: 48px;
+    padding: 56px 48px;
+  }
+
+  .closing h2 {
+    margin: 0;
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  @media (max-width: 60rem) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .landing {
+      padding-inline: 12px;
+    }
+
+    .closing {
+      padding: 40px 28px;
     }
   }
 </style>
 
-<Hero />
-<Unfold />
-
-<main>
-  <section class="features">
-    #for (feature of FEATURES) {
-      <div class="feature">
-        <h2>{feature.title}</h2>
-        <p>{feature.text}</p>
+<main class="landing">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 class="hero-title" id="hero-title">Solid components in <em>one file</em>.</h1>
+      <p class="hero-tagline">
+        Write the script, scoped styles and markup together. solid-sfc compiles them to a plain
+        SolidJS 2.0 component.
+      </p>
+      <div class="hero-actions">
+        <a class="button" data-variant="primary" href=href('/docs/getting-started')>
+          Get started
+          <Icon name="arrow-right" class="icon-arrow" />
+        </a>
+        <a class="button" data-variant="quiet" href=href('/playground')>Open the playground</a>
       </div>
+      <CopyCommand packages="solid-sfc" />
+    </div>
+    <HeroPreview />
+  </section>
+
+  <header class="section-head">
+    <h2 class="row-title">Write less than in TSX</h2>
+    <p class="row-lead">Signals read like variables. The compiler writes the Solid calls.</p>
+  </header>
+  <div class="pair">
+    <div class="tile">
+      <span class="pane-label">Counter.solid</span>
+      <CodeBlock html=counterSource.html />
+    </div>
+    <div class="tile">
+      <span class="pane-label">What the compiler writes</span>
+      <CodeBlock html=counterOutput.html />
+    </div>
+  </div>
+
+  <header class="section-head">
+    <h2 class="row-title">Styles that stay in their file</h2>
+    <p class="row-lead">Selectors only match this component. Signals become CSS variables.</p>
+  </header>
+  <div class="pair">
+    <div class="tile">
+      <span class="pane-label">Progress.solid</span>
+      <CodeBlock html=styleSource.html />
+    </div>
+    <div class="tile">
+      <span class="pane-label">Stylesheet and DOM</span>
+      <CodeBlock html=styleOutput.html copy=false />
+    </div>
+  </div>
+
+  <header class="section-head">
+    <h2 class="row-title">Typed, in your editor and in CI</h2>
+    <p class="row-lead">TypeScript checks the markup too.</p>
+  </header>
+  <ul class="features">
+    #for (tool of TOOLS) {
+      <li class="feature">
+        <a href=href(tool.to)>
+          <h3 class="feature-title">{tool.title}</h3>
+          <p class="feature-text">{tool.text}</p>
+          <span class="feature-foot">
+            Tooling docs
+            <Icon name="arrow-right" />
+          </span>
+        </a>
+      </li>
     }
+  </ul>
+  <ul class="chips" aria-label="Bundler plugins">
+    #for (name of BUNDLERS) {
+      <li class="chip">{name}</li>
+    }
+  </ul>
+
+  <header class="section-head">
+    <h2 class="row-title">Why not plain TSX?</h2>
+    <p class="row-lead">The same Solid runtime, with less to type.</p>
+  </header>
+  <div class="tile table-scroll">
+    <table class="table compare-table">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Task</span></th>
+          <th scope="col">solid-sfc</th>
+          <th scope="col">Solid TSX</th>
+        </tr>
+      </thead>
+      <tbody>
+        #for (row of COMPARISON) {
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td data-best=(row.best === 'sfc' ? '' : undefined)>{row.sfc}</td>
+            <td data-best=(row.best === 'tsx' ? '' : undefined)>{row.tsx}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <header class="section-head" id="faq">
+    <h2 class="row-title">Questions</h2>
+  </header>
+  <div class="tile faq">
+    #for (item of QUESTIONS) {
+      <details>
+        <summary>
+          {item.question}
+          <Icon name="chevron-right" />
+        </summary>
+        <p>
+          {item.answer}
+          #if (item.link) {
+            {' '}
+            <a href=href(item.link.to)>{item.link.label}</a>
+          }
+        </p>
+      </details>
+    }
+  </div>
+
+  <section class="tile closing" data-tone="ink" aria-labelledby="closing-title">
+    <h2 id="closing-title">Try it without installing</h2>
+    <div class="hero-actions">
+      <a class="button" data-variant="primary" href=href('/playground')>
+        Open the playground
+        <Icon name="arrow-right" class="icon-arrow" />
+      </a>
+      <a class="button" data-variant="quiet" href=href('/docs/getting-started')>Get started</a>
+    </div>
   </section>
 </main>
