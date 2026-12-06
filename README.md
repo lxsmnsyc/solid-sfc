@@ -4,7 +4,7 @@
 
 [![NPM](https://img.shields.io/npm/v/solid-sfc.svg)](https://www.npmjs.com/package/solid-sfc)
 
-Read the [documentation](./website/docs/README.md) to get started.
+Read the [documentation](https://solid-sfc.pages.dev/docs) to get started.
 
 ## Packages
 
